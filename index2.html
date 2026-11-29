@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mtaa Rush</title>
+<style>
+body {
+  margin: 0;
+  background: #222;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+canvas {
+  background: #555;
+  width: 95%;
+  max-width: 400px;
+  height: 500px;
+  border: 3px solid white;
+}
+button {
+  padding: 15px 25px;
+  margin: 8px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+<h1>MTAA RUSH 🇰🇪</h1>
+<p>Run, dodge and survive!</p>
+<h2>Score: <span id="score">0</span></h2>
+<canvas id="game" width="400" height="500"></canvas>
+<br>
+<button onclick="move(-1)">⬅️</button>
+<button onclick="move(1)">➡️</button>
+<button onclick="start()">START</button>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let player=1, obstacles=[], score=0, running=false;
+function draw(){
+ctx.clearRect(0,0,400,500);
+ctx.fillStyle="#333";
+ctx.fillRect(35,0,330,500);
+ctx.strokeStyle="white";
+ctx.setLineDash([20,20]);
+ctx.beginPath();
+ctx.moveTo(145,0);ctx.lineTo(145,500);
+ctx.moveTo(255,0);ctx.lineTo(255,500);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.font="35px Arial";
+ctx.fillText("🏃🏾‍♀️",80+player*110,445);
+obstacles.forEach(o=>ctx.fillText("🚗",80+o.lane*110,o.y));
+}
+function move(d){
+player=Math.max(0,Math.min(2,player+d));
+draw();
+}
+function start(){
+score=0;obstacles=[];player=1;running=true;
+loop();
+}
+function loop(){
+if(!running)return;
+ctx.clearRect(0,0,400,500);
+obstacles.forEach(o=>o.y+=5);
+if(Math.random()<0.025)obstacles.push({lane:Math.floor(Math.random()*3),y:-30});
+if(obstacles.some(o=>o.lane===player&&o.y>390&&o.y<465)){
+running=false;
+alert("Game Over! Score: "+score);
+return;
+}
+obstacles=obstacles.filter(o=>o.y<520);
+score++;
+document.getElementById("score").textContent=score;
+draw();
+requestAnimationFrame(loop);
+}
+draw();
+</script>
+</body>
+</html>
